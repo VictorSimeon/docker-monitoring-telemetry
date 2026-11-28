@@ -239,5 +239,5 @@ Passive dashboards require manual supervision; in production, **Grafana Alerting
 To validate both transient spike filtering and sustained incident notification:
 
 - **Transient Spike Filtered (Left Peak):** A brief load spike touching the 80% threshold dropped before completing the 10s pending period, returning to *Normal* without triggering noise (alert fatigue prevention).
-- **Sustained Saturation (Firing State):** Saturating all 14 logical cores (`for i in $(seq 1 $(nproc)); do yes > /dev/null & done`) pushed CPU usage to 100% past the pending window, transitioning the rule to *Firing* and automatically delivering the alert payload to Telegram.
+- **Sustained Saturation (Firing State):** Saturating all 14 logical cores (`for i in $(seq 1 $(nproc)); do yes > /dev/null & done`) pushed CPU usage to 100% past the pending window, transitioning the rule to *Firing* and automatically delivering the alert payload to Telegram from a bot.
 
