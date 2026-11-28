@@ -211,7 +211,7 @@ To avoid vendor lock-in and standardize instrumentation across heterogeneous ser
 2. **Processors:** Filter, batch, and enrich telemetry data (e.g., applying *tail-based sampling* to retain 100% of error or high-latency traces while sampling healthy traffic).
 3. **Exporters:** Route each signal type to its specialized backend (**Prometheus**, **Loki**, and **Jaeger**), queried centrally from **Grafana**.
 
-![OpenTelemetry Collector Architecture](assets/08-otel_arquitectura.png)
+![OpenTelemetry Collector Architecture](assets/09-otel.png)
 
 ---
 
