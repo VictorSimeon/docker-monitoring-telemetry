@@ -1,4 +1,4 @@
-# Laboratorio de Monitorización, Observabilidad y Telemetría (Prometheus, Grafana, Loki y Jaeger)
+# Laboratorio de Monitorización, Observabilidad y Telemetría (Prometheus, Grafana, Loki, Jaeger y OpenTelemetry)
  
 Entorno práctico en contenedores construido con **Docker Compose** y **Docker** para demostrar los tres pilares de la observabilidad—**Métricas**, **Logs** y **Trazas Distribuidas**—junto con visualización en tiempo real, telemetría unificada con OpenTelemetry y alertas automatizadas (desarrollado para un seminario técnico en la ETSIIT – UGR).
  
