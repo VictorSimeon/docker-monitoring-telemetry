@@ -1,6 +1,6 @@
 # Monitoring, Observability & Telemetry Stack Lab (Prometheus, Grafana, Loki & Jaeger)
 
-Containerized hands-on environment built with **Docker Compose** and **Docker** to demonstrate the three pillars of observability—**Metrics**, **Logs**, and **Distributed Traces**—alongside real-time visualization (developed for a technical seminar at ETSIIT – UGR).
+Containerized hands-on environment built with **Docker Compose** and **Docker** to demonstrate the three pillars of observability—**Metrics**, **Logs**, and **Distributed Traces**—alongside real-time visualization, unified telemetry with OpenTelemetry, and automated alerting (developed for a technical seminar at ETSIIT – UGR).
 
 ---
 
@@ -27,10 +27,10 @@ The goal of this setup is to demonstrate locally the metric collection model bas
 sudo apt update
 sudo apt install -y ca-certificates curl
 sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL [https://download.docker.com/linux/ubuntu/gpg](https://download.docker.com/linux/ubuntu/gpg) -o /etc/apt/keyrings/docker.asc
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] [https://download.docker.com/linux/ubuntu](https://download.docker.com/linux/ubuntu) $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
@@ -200,3 +200,44 @@ Inspecting the single `frontend: GET /dispatch` request (**641.99 ms** total dur
 - **Database Latency Bottleneck:** The `customer` service executes a `mysql SQL SELECT` query that takes **252.67 ms** (~39% of the total request time).
 - **Hidden Cache Errors:** Several `redis-manual GetDriver` spans display error markers (`!`), indicating failed lookups and retries inside the `driver` service.
 - **Unparallelized Sequential Calls:** Within `driver` (**204.11 ms**), multiple `GetDriver` calls execute sequentially in a staircase pattern instead of running concurrently.
+
+---
+
+## Unified Telemetry Pipeline: OpenTelemetry (OTel)
+
+To avoid vendor lock-in and standardize instrumentation across heterogeneous services, **OpenTelemetry** decouples telemetry generation (via language SDKs and the **OTLP** protocol) from storage backends through a central **OTel Collector** pipeline:
+
+1. **Receivers:** Ingest metrics, logs, and traces in multiple formats (OTLP, Prometheus, Jaeger).
+2. **Processors:** Filter, batch, and enrich telemetry data (e.g., applying *tail-based sampling* to retain 100% of error or high-latency traces while sampling healthy traffic).
+3. **Exporters:** Route each signal type to its specialized backend (**Prometheus**, **Loki**, and **Jaeger**), queried centrally from **Grafana**.
+
+![OpenTelemetry Collector Architecture](assets/08-otel_arquitectura.png)
+
+---
+
+## Automated Alerting & Incident Response (Grafana + Telegram)
+
+Passive dashboards require manual supervision; in production, **Grafana Alerting** continuously evaluates PromQL rules in the background and dispatches real-time notifications to external incident channels.
+
+### 1. Alert Rule & Contact Point Configuration
+
+1. **PromQL Alert Rule (`Saturación > 80%`):**
+   Evaluates total host CPU utilization every `10s` with a `10s` confirmation window (`Pending period`) before firing:
+
+   ```promql
+   100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100)
+   ```
+
+   - **Condition:** `WHEN last() OF query IS ABOVE 80`
+   - **Evaluation interval:** `10s` | **Pending period:** `10s`
+
+2. **Telegram Bot Integration:**
+   Created a dedicated bot via `@BotFather` and configured a Telegram Contact Point (`Telegram-Alertas`) in Grafana Alertmanager using `<YOUR_BOT_API_TOKEN>` and `<YOUR_CHAT_ID>`.
+
+### 2. Alert Fatigue Prevention & Live Firing Test
+
+To validate both transient spike filtering and sustained incident notification:
+
+- **Transient Spike Filtered (Left Peak):** A brief load spike touching the 80% threshold dropped before completing the 10s pending period, returning to *Normal* without triggering noise (alert fatigue prevention).
+- **Sustained Saturation (Firing State):** Saturating all 14 logical cores (`for i in $(seq 1 $(nproc)); do yes > /dev/null & done`) pushed CPU usage to 100% past the pending window, transitioning the rule to *Firing* and automatically delivering the alert payload to Telegram.
+
