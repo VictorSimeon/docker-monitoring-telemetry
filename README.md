@@ -1,4 +1,4 @@
-# Monitoring, Observability & Telemetry Stack Lab (Prometheus, Grafana, Loki & Jaeger)
+# Monitoring, Observability & Telemetry Stack Lab (Prometheus, Grafana, Loki, Jaeger & OpenTelemetry)
 
 Containerized hands-on environment built with **Docker Compose** and **Docker** to demonstrate the three pillars of observability—**Metrics**, **Logs**, and **Distributed Traces**—alongside real-time visualization, unified telemetry with OpenTelemetry, and automated alerting (developed for a technical seminar at ETSIIT – UGR).
 
